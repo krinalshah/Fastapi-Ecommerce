@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 
-from routers import category
+from api.router import router
 from database.session import Base, engine
 
 from models.models import Role, User, Category
@@ -10,7 +10,7 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Product Management API")
 
-app.include_router(category.router)
+app.include_router(router)
 
 
 @app.get("/")
