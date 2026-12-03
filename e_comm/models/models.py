@@ -2,7 +2,7 @@ from sqlalchemy  import (
     Column, Integer, String, Boolean,
     DateTime, ForeignKey, Numeric, Text
 )
-from database.session import Base
+from e_comm.database.session import Base
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID
@@ -40,7 +40,7 @@ class Category(Base):
 
 
 from sqlalchemy import Column, String, DateTime
-from database.session import Base
+from e_comm.database.session import Base
 
 
 class RevokedToken(Base):
@@ -104,8 +104,10 @@ class Cart(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
-        Integer, ForeignKey("users.id"), unique=True, nullable=False
-    )
+    UUID(as_uuid=True),
+    ForeignKey("users.id"),
+    nullable=False
+)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     user = relationship("User", back_populates="cart")
