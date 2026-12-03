@@ -1,6 +1,10 @@
 
 import os
 import jwt
+import smtplib
+
+from email.message import EmailMessage
+from fastapi import BackgroundTasks
 
 from datetime import datetime, timezone
 
@@ -108,6 +112,47 @@ def get_current_user(
 
     return user
 
+# --------------------------------
+# Send email function
+# --------------------------------
+
+
+def send_welcome_email(name: str, email: str):
+
+    msg = EmailMessage()
+
+    msg["Subject"] = "Welcome to Our Platform!"
+    msg["From"] = os.getenv("SMTP_USER")
+    msg["To"] = email
+
+    msg.set_content(f"""
+        Hello {name},
+
+        Welcome to our platform!
+
+        Your account has been successfully created.
+
+        Thank you for registering!
+
+        Regards,
+        Team
+        """)
+
+    with smtplib.SMTP(
+        os.getenv("SMTP_HOST"),
+        int(os.getenv("SMTP_PORT", 587))
+    ) as server:
+
+        server.starttls()
+
+        server.login(
+            os.getenv("SMTP_USER"),
+            os.getenv("SMTP_PASSWORD")
+        )
+
+        server.send_message(msg)
+
+
 
 # --------------------------------
 # SIGNUP
@@ -120,6 +165,7 @@ def get_current_user(
 )
 def signup(
     data: SignupSchema,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
 
@@ -156,6 +202,14 @@ def signup(
             status_code=400,
             detail="Unable to create user"
         )
+
+    # Send welcome email in background
+    background_tasks.add_task(
+        send_welcome_email,
+        new_user.name,
+        new_user.email
+    )
+
 
     return new_user
 
