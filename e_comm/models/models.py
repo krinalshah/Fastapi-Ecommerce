@@ -1,6 +1,6 @@
 from sqlalchemy  import (
     Column, Integer, String, Boolean,
-    DateTime, ForeignKey
+    DateTime, ForeignKey, Numeric, 
 )
 from database.session import Base
 from sqlalchemy.sql import func
