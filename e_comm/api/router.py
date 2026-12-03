@@ -1,6 +1,8 @@
 from api.endpoints.category import router as category_router
 from fastapi import APIRouter
 
+from api.endpoints import auth
+
 router = APIRouter()
 
 router.include_router(
@@ -8,3 +10,4 @@ router.include_router(
     prefix="/categories",
     tags=["Categories"]
 )
+router.include_router(auth.router)
