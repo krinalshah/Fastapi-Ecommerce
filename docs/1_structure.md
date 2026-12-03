@@ -116,3 +116,20 @@ This layered architecture helps to:
 - Support future scalability and new features.
 
 **Recommendation:** Keep API endpoints thin, put business rules in the service layer, and keep database queries inside the CRUD/repository layer.
+
+What is back_populates ?
+back_populates in SQLAlchemy is used to connect two related models with each other. It creates a two-way relationship between database tables at the Python ORM level.
+
+subcategories = relationship(
+    "Subcategory",
+    back_populates="category"
+)
+
+category = relationship(
+    "Category",
+    back_populates="subcategories"
+)
+
+Notice:
+- Category.subcategories points to Subcategory.category.
+- Subcategory.category points back to Category.subcategories.
