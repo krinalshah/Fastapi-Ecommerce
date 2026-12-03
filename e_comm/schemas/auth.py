@@ -1,6 +1,6 @@
 
 from pydantic import BaseModel, EmailStr, Field
-
+import uuid
 
 # Signup request
 class SignupSchema(BaseModel):
@@ -17,7 +17,7 @@ class LoginSchema(BaseModel):
 
 # User response
 class UserResponse(BaseModel):
-    id: str
+    id: uuid.UUID
     name: str
     email: EmailStr
     role_id: int
@@ -37,4 +37,5 @@ class TokenResponse(BaseModel):
 # Schema
 class RoleCreate(BaseModel):
     name: str
+    id :int | None = None
 

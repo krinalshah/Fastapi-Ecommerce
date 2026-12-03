@@ -10,12 +10,13 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from database.session import get_db
-from models.models import User, RevokedToken
+from models.models import User, RevokedToken, Role
 from schemas.auth import (
     SignupSchema,
     LoginSchema,
     TokenResponse,
-    UserResponse
+    UserResponse,
+    RoleCreate
 )
 
 from core.security import (
@@ -133,29 +134,13 @@ def signup(
             detail="Email already registered"
         )
 
-    # Assign default role from server configuration
-    default_role_id = os.getenv("DEFAULT_USER_ROLE_ID")
-
-    if not default_role_id:
-        raise HTTPException(
-            status_code=500,
-            detail="Default user role is not configured"
-        )
-
-    try:
-        role_id = int(default_role_id)
-    except ValueError:
-        raise HTTPException(
-            status_code=500,
-            detail="Invalid default user role configuration"
-        )
 
     # Create user
     new_user = User(
         name=data.name,
         email=data.email.lower(),
         password=hash_password(data.password),
-        role_id=role_id,
+        role_id= 1,
         is_active=True
     )
 
@@ -271,7 +256,7 @@ def logout(
 
 
 # Create Role
-@router.post("/", response_model=RoleResponse)
+@router.post("/", response_model=RoleCreate)
 def create_role(role: RoleCreate, db: Session = Depends(get_db)):
     existing_role = db.query(Role).filter(
         Role.name == role.name
