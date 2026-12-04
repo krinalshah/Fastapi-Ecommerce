@@ -94,6 +94,14 @@ Run the following command to apply the migration:
 alembic upgrade head
 ```
 
+## 7. Apply Fake Migration
+
+Run the following command to apply the fake migration:
+
+```bash
+alembic stamp head
+```
+
 ## 8. Useful Alembic Commands
 
 | Command | Description |
