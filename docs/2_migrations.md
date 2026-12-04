@@ -94,28 +94,6 @@ Run the following command to apply the migration:
 alembic upgrade head
 ```
 
-This updates your database schema to the latest migration.
-
-## 7. Workflow for Future Database Changes
-
-Whenever you update your SQLAlchemy models, follow these steps:
-
-### Step 1: Update SQLAlchemy Models
-
-Modify your existing models or add new models and columns.
-
-### Step 2: Generate Migration
-
-```bash
-alembic revision --autogenerate -m "add new changes"
-```
-
-### Step 3: Apply Migration
-
-```bash
-alembic upgrade head
-```
-
 ## 8. Useful Alembic Commands
 
 | Command | Description |

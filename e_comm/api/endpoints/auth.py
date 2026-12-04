@@ -3,17 +3,15 @@ import os
 import jwt
 import smtplib
 
-from email.message import EmailMessage
-from fastapi import BackgroundTasks
-
 from datetime import datetime, timezone
+from email.message import EmailMessage
+from database.session import get_db
+from sqlalchemy.orm import Session
 
+from fastapi import BackgroundTasks
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
-from sqlalchemy.orm import Session
-
-from database.session import get_db
 from models.models import User, RevokedToken, Role
 from schemas.auth import (
     SignupSchema,
@@ -27,6 +25,7 @@ from core.security import (
     hash_password,
     verify_password,
     create_access_token,
+    decode_access_token,
     SECRET_KEY,
     ALGORITHM
 )
@@ -40,26 +39,7 @@ router = APIRouter(
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-# --------------------------------
-# Decode and validate JWT
-# --------------------------------
 
-def decode_access_token(token: str):
-
-    try:
-        payload = jwt.decode(
-            token,
-            SECRET_KEY,
-            algorithms=[ALGORITHM]
-        )
-
-        return payload
-
-    except jwt.InvalidTokenError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired token"
-        )
 
 
 # --------------------------------
@@ -111,6 +91,20 @@ def get_current_user(
         )
 
     return user
+
+# --------------------------------
+# GET CURRENT USER
+# --------------------------------
+
+@router.get(
+    "/me",
+    response_model=UserResponse
+)
+def get_me(
+    current_user: User = Depends(get_current_user)
+):
+
+    return current_user
 
 # --------------------------------
 # Send email function
@@ -258,21 +252,6 @@ def login(
         "token_type": "bearer",
         "user": user
     }
-
-
-# --------------------------------
-# GET CURRENT USER
-# --------------------------------
-
-@router.get(
-    "/me",
-    response_model=UserResponse
-)
-def get_me(
-    current_user: User = Depends(get_current_user)
-):
-
-    return current_user
 
 
 # --------------------------------
