@@ -1,7 +1,7 @@
-from api.endpoints.category import router as category_router
+from e_comm.api.endpoints.category import router as category_router
 from fastapi import APIRouter
 
-from api.endpoints import auth
+from e_comm.api.endpoints import auth
 
 router = APIRouter()
 

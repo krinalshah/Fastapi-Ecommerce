@@ -15,7 +15,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
-from database.session import Base
+from e_comm.database.session import Base
 
 
 # 1. ROLES TABLE
@@ -182,5 +182,6 @@ class OrderItem(Base):
 class RevokedToken(Base):
     __tablename__ = "revoked_tokens"
 
-    jti = Column(String(36), primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, index=True)
+    jti = Column(String, unique=True, nullable=False, index=True)
     expires_at = Column(DateTime(timezone=True), nullable=False)

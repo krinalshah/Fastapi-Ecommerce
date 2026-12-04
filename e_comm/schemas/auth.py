@@ -27,15 +27,22 @@ class UserResponse(BaseModel):
         from_attributes = True
 
 
-# JWT response
-class TokenResponse(BaseModel):
-    access_token: str
-    token_type: str
-    user: UserResponse
-
-
-# Schema
 class RoleCreate(BaseModel):
     name: str
     id :int | None = None
 
+
+# JWT token response
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: str

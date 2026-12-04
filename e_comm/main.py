@@ -1,10 +1,10 @@
 
 from fastapi import FastAPI
 
-from api.router import router
-from database.session import Base, engine
+from e_comm.api.router import router
+from e_comm.database.session import Base, engine
 
-from models.models import Role, User, Category
+from e_comm.models.models import Role, User, Category
 
 Base.metadata.create_all(bind=engine)
 
