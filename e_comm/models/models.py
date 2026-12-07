@@ -15,7 +15,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
-from database.session import Base
+from e_comm.database.session import Base
 
 
 # 1. ROLES TABLE

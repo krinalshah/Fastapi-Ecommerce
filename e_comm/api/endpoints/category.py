@@ -3,9 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from uuid import UUID
 
-from database.session import get_db
-from models.models import Category
-from schemas.category import (
+from e_comm.database.session import get_db
+from e_comm.models.models import Category
+from e_comm.schemas.category import (
     CategoryCreate,
     CategoryUpdate,
     CategoryResponse
