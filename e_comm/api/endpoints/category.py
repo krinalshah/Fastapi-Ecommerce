@@ -3,9 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from uuid import UUID
 
-from e_comm.database.session import get_db
-from e_comm.models.models import Category
-from e_comm.schemas.category import (
+from database.session import get_db
+from models.models import Category
+from schemas.category import (
     CategoryCreate,
     CategoryUpdate,
     CategoryResponse
@@ -53,7 +53,7 @@ def update_category(category_id: int, category_update: CategoryUpdate, db: Sessi
 
     update_data = category_update.model_dump(exclude_unset=True)
 
-    breakpoint()  # Debugging point to inspect the update_data
+      # Debugging point to inspect the update_data
     print("Update Data:", update_data)
     for key, value in update_data.items():
         setattr(category, key, value)

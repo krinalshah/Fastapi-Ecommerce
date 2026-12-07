@@ -15,7 +15,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
-from e_comm.database.session import Base
+from database.session import Base
 
 
 # 1. ROLES TABLE
@@ -92,6 +92,7 @@ class Product(Base):
 
     name = Column(String(150), nullable=False)
     description = Column(Text)
+    image = Column(String(255), nullable=True)
     price = Column(Numeric(10, 2), nullable=False)
     stock = Column(Integer, default=0)
     status = Column(Boolean, default=True)
