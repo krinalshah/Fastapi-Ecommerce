@@ -1,9 +1,10 @@
 
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from uuid import UUID
 
+from sqlalchemy import or_
 from e_comm.database.session import get_db
 from e_comm.models.models import Product, Category
 from e_comm.schemas.product import (
@@ -34,3 +35,158 @@ def create_product(product: ProductCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_product)
     return new_product
+
+
+
+
+@router.get("/products")
+def get_products(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    # Calculate offset
+    skip = (page - 1) * page_size
+
+    # Get total products
+    total = db.query(Product).count()
+
+    # Get paginated products
+    products = (
+        db.query(Product)
+        .offset(skip)
+        .limit(page_size)
+        .all()
+    )
+
+    total_pages = (total + page_size - 1) // page_size
+
+    return {
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": total_pages,
+        "data": products
+    }
+
+
+
+@router.get("/all", response_model=list[ProductResponse])
+def get_products(
+    skip: int = 0,
+    limit: int = 10,
+    db: Session = Depends(get_db)
+):
+    products = (
+        db.query(Product)
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+    return products
+
+
+
+
+
+@router.get("/products/search")
+def search_products(
+    search: str = Query(..., min_length=1),
+    db: Session = Depends(get_db)
+):
+    products = db.query(Product).filter(
+        or_(
+            Product.name.ilike(f"%{search}%"),
+            Product.description.ilike(f"%{search}%")
+        )
+    ).all()
+
+    return {
+        "total": len(products),
+        "data": products
+    }
+
+
+
+from sqlalchemy import asc, desc
+from fastapi import HTTPException
+
+@router.get("/products/sort")
+def sort_products(
+    sort_by: str = "price",
+    order: str = "asc",
+    db: Session = Depends(get_db)
+):
+    allowed_fields = {
+        "id": Product.id,
+        "name": Product.name,
+        "price": Product.price
+    }
+
+    if sort_by not in allowed_fields:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid sort field"
+        )
+
+    if order not in ["asc", "desc"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid sort order"
+        )
+
+    column = allowed_fields[sort_by]
+
+    if order == "asc":
+        products = db.query(Product).order_by(
+            asc(column), asc(Product.id)
+        ).all()
+    else:
+        products = db.query(Product).order_by(
+            desc(column), asc(Product.id)
+        ).all()
+
+    return {
+        "total": len(products),
+        "data": products
+    }
+
+
+@router.get("/products/filter")
+def filter_products(
+    category: str | None = None,
+    min_price: float | None = Query(None, ge=0),
+    max_price: float | None = Query(None, ge=0),
+    db: Session = Depends(get_db)
+):
+    query = db.query(Product)
+
+    if category:
+        query = query.filter(
+            Product.category == category
+        )
+
+    if min_price is not None:
+        query = query.filter(
+            Product.price >= min_price
+        )
+
+    if max_price is not None:
+        query = query.filter(
+            Product.price <= max_price
+        )
+
+    if min_price is not None and max_price is not None:
+        if min_price > max_price:
+            raise HTTPException(
+                status_code=400,
+                detail="min_price cannot exceed max_price"
+            )
+
+    products = query.all()
+
+    return {
+        "total": len(products),
+        "data": products
+    }

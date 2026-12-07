@@ -40,30 +40,30 @@ def get_category(category_id: int, db: Session = Depends(get_db)):
     return category
 
 
-@router.patch("/{category_id}", response_model=CategoryResponse)
-def update_category(category_id: int, category_update: CategoryUpdate, db: Session = Depends(get_db)):
+# @router.patch("/{category_id}", response_model=CategoryResponse)
+# def update_category(category_id: int, category_update: CategoryUpdate, db: Session = Depends(get_db)):
 
-    category = db.query(Category).filter(
-        Category.id == category_id
-    ).first()
+#     category = db.query(Category).filter(
+#         Category.id == category_id
+#     ).first()
 
-    if not category:
-        raise HTTPException(
-            status_code=404,
-            detail="Category not found"
-        )
+#     if not category:
+#         raise HTTPException(
+#             status_code=404,
+#             detail="Category not found"
+#         )
 
-    update_data = category_update.model_dump(exclude_unset=True)
+#     update_data = category_update.model_dump(exclude_unset=True)
 
-      # Debugging point to inspect the update_data
-    print("Update Data:", update_data)
-    for key, value in update_data.items():
-        setattr(category, key, value)
+#       # Debugging point to inspect the update_data
+#     print("Update Data:", update_data)
+#     for key, value in update_data.items():
+#         setattr(category, key, value)
 
-    db.commit()
-    db.refresh(category)
+#     db.commit()
+#     db.refresh(category)
 
-    return category
+#     return category
 
 @router.delete("/delete/{category_id}")
 def delete_category(category_id: int, db: Session = Depends(get_db)):
