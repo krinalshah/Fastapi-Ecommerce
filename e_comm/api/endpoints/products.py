@@ -1,10 +1,10 @@
 
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
 from uuid import UUID
+from sqlalchemy.orm import Session
+from sqlalchemy import asc, desc, or_
 
-from sqlalchemy import or_
 from e_comm.database.session import get_db
 from e_comm.models.models import Product, Category
 from e_comm.schemas.product import (
@@ -37,8 +37,7 @@ def create_product(product: ProductCreate, db: Session = Depends(get_db)):
     return new_product
 
 
-
-
+# Pagination: page, page_size
 @router.get("/products")
 def get_products(
     page: int = Query(1, ge=1),
@@ -70,7 +69,7 @@ def get_products(
     }
 
 
-
+# Pagination: skip, limit
 @router.get("/all", response_model=list[ProductResponse])
 def get_products(
     skip: int = 0,
@@ -87,9 +86,7 @@ def get_products(
     return products
 
 
-
-
-
+# Searching: search
 @router.get("/products/search")
 def search_products(
     search: str = Query(..., min_length=1),
@@ -108,10 +105,7 @@ def search_products(
     }
 
 
-
-from sqlalchemy import asc, desc
-from fastapi import HTTPException
-
+# Sorting: sort_by, order
 @router.get("/products/sort")
 def sort_products(
     sort_by: str = "price",
@@ -152,7 +146,7 @@ def sort_products(
         "data": products
     }
 
-
+# Filtering: category, min_price, max_price
 @router.get("/products/filter")
 def filter_products(
     category: str | None = None,
