@@ -133,3 +133,12 @@ category = relationship(
 Notice:
 - Category.subcategories points to Subcategory.category.
 - Subcategory.category points back to Category.subcategories.
+
+# Important:
+Layer     	     Responsibility
+=====            ==============
+Router    	  |  Handles API requests
+Schema	      |  Validates request and response data
+Service   	  |  Contains business logic
+Repository	  |  Communicates with database
+Model	Defines |  database tables
