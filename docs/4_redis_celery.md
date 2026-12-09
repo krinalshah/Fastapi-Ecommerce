@@ -51,3 +51,15 @@ Redis DB	Purpose
 
 4. Create Celery configuration
 File: e_comm/core/celery_app.py
+
+
+
+
+# Memurai
+- Memurai, which is Redis-compatible and runs natively on Windows as a Windows service.
+
+Celery run = python -m celery -A e_comm.celery_app:celery_app worker --pool=solo --loglevel=info
+
+# if not found memurai in vs code then use below command:
+set PATH=%PATH%;C:\Program Files\Memurai
+memurai-cli ping         # Result: PONG

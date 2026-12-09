@@ -87,7 +87,7 @@ class Product(Base):
     subcategory_id = Column(
         Integer,
         ForeignKey("subcategories.id"),
-        nullable=False,
+        nullable=True,
     )
 
     name = Column(String(150), nullable=False)

@@ -3,6 +3,7 @@ from fastapi import APIRouter
 
 from e_comm.api.endpoints import auth
 from e_comm.api.endpoints.products import router as product_router
+from e_comm.api.endpoints.export import router as export_router
 
 router = APIRouter()
 
@@ -17,3 +18,4 @@ router.include_router(
     tags=["Products"]
 )
 router.include_router(auth.router)
+router.include_router(export_router, tags=["Export"])
