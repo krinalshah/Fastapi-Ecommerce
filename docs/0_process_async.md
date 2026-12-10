@@ -365,3 +365,32 @@ Thread: Executes the code.
 Operating system: Schedules execution.
 
 CPU core: Performs the actual computation.
+
+Multithreading = One process, multiple threads, multiple tasks making progress concurrently.
+
+One important detail: In standard CPython, the GIL limits parallel execution of Python bytecode across threads, although threads are still useful for I/O-bound tasks.
+
+
+# "Suppose a single process has three threads. If I focus on Thread 1, does it execute tasks synchronously (one after another), or can it also execute tasks asynchronously like an event loop?"
+Thread 1 works synchronously by default. It does not automatically work asynchronously.
+A thread can execute synchronous code or run an event loop that manages asynchronous code. Multithreading and async are two different concurrency techniques.
+
+
+# IMPORTANT 
+Python does support multithreading. The issue is that standard CPython (the most commonly used Python implementation) has a limitation called the GIL (Global Interpreter Lock).
+1. What is the GIL?
+The GIL is a lock that allows only one thread at a time to execute Python bytecode within a single CPython process.
+
+Imagine one process with three threads:
+- Thread 1
+- Thread 2
+- Thread 3
+Even if your computer has 4 CPU cores, the GIL generally prevents these three threads from executing Python bytecode in parallel within that process.
+
+They can take turns executing Python code, but they don't get true parallel execution of Python bytecode.
+
+Remember this distinction
+- Concurrency: Multiple tasks make progress during overlapping periods.
+- Parallelism: Multiple tasks execute at exactly the same time.
+- Python threads support concurrency, but traditional CPython's GIL limits parallel execution of Python bytecode.
+In FastAPI: This is one reason async/await is useful for I/O-heavy applications, while multiprocessing or separate workers are often better for CPU-heavy tasks.
