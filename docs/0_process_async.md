@@ -376,7 +376,7 @@ Thread 1 works synchronously by default. It does not automatically work asynchro
 A thread can execute synchronous code or run an event loop that manages asynchronous code. Multithreading and async are two different concurrency techniques.
 
 
-# IMPORTANT 
+# IMPORTANT - GIL - (Global Interpreter Lock).
 Python does support multithreading. The issue is that standard CPython (the most commonly used Python implementation) has a limitation called the GIL (Global Interpreter Lock).
 1. What is the GIL?
 The GIL is a lock that allows only one thread at a time to execute Python bytecode within a single CPython process.
