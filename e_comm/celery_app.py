@@ -1,7 +1,7 @@
 from celery import Celery
 
 celery_app = Celery(
-    "ecommerce",
+    "fastapi_ecommerce",
     broker="redis://127.0.0.1:6379/0",
     backend="redis://127.0.0.1:6379/1",
     include=["e_comm.tasks"]
