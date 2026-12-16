@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FastAPI Group Chat</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: #075e54;
+            color: white;
+            padding: 20px;
+        }
+
+        .header h2 {
+            margin: 0 0 8px;
+        }
+
+        .status {
+            font-size: 13px;
+            color: #d1fae5;
+        }
+
+        .connection-section {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .connect-btn {
+            background: #128c7e;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .disconnect-btn {
+            background: #dc3545;
+            color: white;
+            grid-column: span 2;
+            display: none;
+        }
+
+        .chat-box {
+            height: 380px;
+            padding: 20px;
+            overflow-y: auto;
+            background: #efeae2;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            background: white;
+            overflow-wrap: anywhere;
+        }
+
+        .message.own {
+            margin-left: auto;
+            background: #d9fdd3;
+        }
+
+        .message.system {
+            margin: 10px auto;
+            background: #e2e8f0;
+            text-align: center;
+            font-size: 12px;
+            max-width: 90%;
+        }
+
+        .sender {
+            font-size: 12px;
+            font-weight: bold;
+            color: #075e54;
+            margin-bottom: 5px;
+        }
+
+        .message-text {
+            font-size: 14px;
+        }
+
+        .time {
+            font-size: 10px;
+            color: #777;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .send-section {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background: white;
+        }
+
+        .send-section input {
+            flex: 1;
+        }
+
+        .send-btn {
+            background: #128c7e;
+            color: white;
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media(max-width: 500px) {
+            .container {
+                margin: 0;
+                min-height: 100vh;
+                border-radius: 0;
+            }
+
+            .connection-section {
+                grid-template-columns: 1fr;
+            }
+
+            .connect-btn,
+            .disconnect-btn {
+                grid-column: span 1;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+
+    <div class="header">
+
+        <h2>FastAPI Group Chat</h2>
+
+        <div class="status" id="status">
+            ● Disconnected
+        </div>
+
+    </div>
+
+
+    <!-- Connection Section -->
+
+    <div class="connection-section">
+
+        <input
+            type="number"
+            id="group_id"
+            placeholder="Enter Group ID"
+            min="1"
+        >
+
+        <input
+            type="number"
+            id="user_id"
+            placeholder="Enter User ID"
+            min="1"
+        >
+
+        <button
+            class="connect-btn"
+            id="connectBtn"
+            onclick="connectWebSocket()"
+        >
+            Connect to Group
+        </button>
+
+        <button
+            class="disconnect-btn"
+            id="disconnectBtn"
+            onclick="disconnectWebSocket()"
+        >
+            Disconnect
+        </button>
+
+    </div>
+
+
+    <!-- Chat Messages -->
+
+    <div class="chat-box" id="chatBox">
+
+        <div class="message system">
+            Connect to a group to start chatting.
+        </div>
+
+    </div>
+
+
+    <!-- Send Message -->
+
+    <div class="send-section">
+
+        <input
+            type="text"
+            id="messageInput"
+            placeholder="Type a message..."
+            disabled
+            onkeydown="handleEnter(event)"
+        >
+
+        <button
+            class="send-btn"
+            id="sendBtn"
+            onclick="sendMessage()"
+            disabled
+        >
+            Send
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    let websocket = null;
+
+    let currentUser = null;
+    let currentGroup = null;
+
+
+    // Connect WebSocket
+
+    function connectWebSocket() {
+
+        const groupId = document.getElementById("group_id").value;
+
+        const userId = document.getElementById("user_id").value;
+
+        if (!groupId || !userId) {
+
+            alert("Please enter Group ID and User ID");
+
+            return;
+        }
+
+        if (websocket &&
+            websocket.readyState !== WebSocket.CLOSED) {
+
+            alert("Please disconnect the current connection first");
+
+            return;
+        }
+
+        currentGroup = groupId;
+        currentUser = userId;
+
+        const url =
+            `ws://localhost:8000/ws/${groupId}/${userId}`;
+
+        websocket = new WebSocket(url);
+
+
+        // Connection successful
+
+        websocket.onopen = function() {
+
+            updateStatus("Connected to Group " + groupId, true);
+
+            addSystemMessage(
+                "You joined Group " + groupId
+            );
+
+            document.getElementById("messageInput").disabled = false;
+
+            document.getElementById("sendBtn").disabled = false;
+
+            document.getElementById("connectBtn").style.display = "none";
+
+            document.getElementById("disconnectBtn").style.display = "block";
+
+        };
+
+
+        // Receive message
+
+        websocket.onmessage = function(event) {
+
+            const message = event.data;
+
+            addMessage(message);
+
+        };
+
+
+        // Connection closed
+
+        websocket.onclose = function() {
+
+            updateStatus("Disconnected", false);
+
+            addSystemMessage("Connection closed");
+
+            resetConnectionUI();
+
+        };
+
+
+        // Error
+
+        websocket.onerror = function(error) {
+
+            console.error("WebSocket error:", error);
+
+            updateStatus("Connection error", false);
+
+        };
+
+    }
+
+
+    // Send message
+
+    function sendMessage() {
+
+        const input = document.getElementById("messageInput");
+
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        if (!websocket ||
+            websocket.readyState !== WebSocket.OPEN) {
+
+            alert("WebSocket is not connected");
+
+            return;
+        }
+
+        websocket.send(message);
+
+        input.value = "";
+
+        input.focus();
+
+    }
+
+
+    // Send using Enter key
+
+    function handleEnter(event) {
+
+        if (event.key === "Enter") {
+
+            sendMessage();
+
+        }
+
+    }
+
+
+    // Display received message
+
+    function addMessage(message) {
+
+        const chatBox = document.getElementById("chatBox");
+
+        const div = document.createElement("div");
+
+        div.className = "message";
+
+        const match = message.match(/^User (\d+): ([\s\S]*)$/);
+
+        const sender = match ? match[1] : "Unknown";
+
+        const text = match ? match[2] : message;
+
+        if (sender === currentUser) {
+
+            div.classList.add("own");
+
+        }
+
+        const senderDiv = document.createElement("div");
+
+        senderDiv.className = "sender";
+
+        senderDiv.textContent =
+            sender === currentUser ? "You" : "User " + sender;
+
+        const textDiv = document.createElement("div");
+
+        textDiv.className = "message-text";
+
+        textDiv.textContent = text;
+
+        const timeDiv = document.createElement("div");
+
+        timeDiv.className = "time";
+
+        timeDiv.textContent =
+            new Date().toLocaleTimeString();
+
+        div.appendChild(senderDiv);
+
+        div.appendChild(textDiv);
+
+        div.appendChild(timeDiv);
+
+        chatBox.appendChild(div);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+    }
+
+
+    // System messages
+
+    function addSystemMessage(message) {
+
+        const chatBox = document.getElementById("chatBox");
+
+        const div = document.createElement("div");
+
+        div.className = "message system";
+
+        div.textContent = message;
+
+        chatBox.appendChild(div);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+    }
+
+
+    // Update status
+
+    function updateStatus(message, connected) {
+
+        const status = document.getElementById("status");
+
+        status.textContent =
+            (connected ? "● " : "● ") + message;
+
+        status.style.color =
+            connected ? "#86efac" : "#fca5a5";
+
+    }
+
+
+    // Disconnect
+
+    function disconnectWebSocket() {
+
+        if (websocket) {
+
+            websocket.close();
+
+            websocket = null;
+
+        }
+
+    }
+
+
+    // Reset UI
+
+    function resetConnectionUI() {
+
+        document.getElementById("messageInput").disabled = true;
+
+        document.getElementById("sendBtn").disabled = true;
+
+        document.getElementById("connectBtn").style.display = "block";
+
+        document.getElementById("disconnectBtn").style.display = "none";
+
+    }
+
+</script>
+
+</body>
+
+</html>

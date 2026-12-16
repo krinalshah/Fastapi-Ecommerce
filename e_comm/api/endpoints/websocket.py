@@ -10,10 +10,11 @@ manager = ConnectionManager()
 @router.websocket("/ws/{user_id}")
 async def websocket_endpoint(
     websocket: WebSocket,
-    user_id: str
+    user_id: str,
+    group_id: str
 ):
 
-    await manager.connect(user_id, websocket)
+    await manager.connect(group_id, user_id, websocket)
 
     try:
 
@@ -25,18 +26,18 @@ async def websocket_endpoint(
 
     except WebSocketDisconnect:
 
-        manager.disconnect(user_id)
+        manager.disconnect(group_id, user_id, websocket)
 
 
 # API to send message to selected users
 @router.post("/send-group-message")
 async def send_group_message(data: dict):
 
-    user_ids = data["user_ids"]
+    group_id = data["group_id"]
 
     message = data["message"]
 
-    await manager.send_group_message(user_ids, message)
+    await manager.broadcast(group_id, message)
 
     return {
         "status": "success",
