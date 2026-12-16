@@ -1,44 +1,49 @@
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-
-app = FastAPI()
-
-
 class ConnectionManager:
 
     def __init__(self):
-        # Store user_id -> WebSocket
-        self.active_connections = {}
+        self.groups = {}
 
-    async def connect(self, user_id: str, websocket: WebSocket):
+    # Connect user
+    async def connect(self, group_id, user_id, websocket):
 
         await websocket.accept()
 
-        self.active_connections[user_id] = websocket
+        if group_id not in self.groups:
+            self.groups[group_id] = {}
 
-        print(f"{user_id} connected")
+        if user_id not in self.groups[group_id]:
+            self.groups[group_id][user_id] = set()
 
-    def disconnect(self, user_id: str):
+        # Add device connection
+        self.groups[group_id][user_id].add(websocket)
 
-        self.active_connections.pop(user_id, None)
+        print(f"{user_id} joined {group_id}")
 
-        print(f"{user_id} disconnected")
+    # Disconnect user device
+    def disconnect(self, group_id, user_id, websocket):
 
-    # Send message to one user
-    async def send_personal_message(self, user_id: str, message: str):
+        if group_id in self.groups:
 
-        websocket = self.active_connections.get(user_id)
+            if user_id in self.groups[group_id]:
 
-        if websocket:
-            await websocket.send_text(message)
+                self.groups[group_id][user_id].discard(websocket)
 
-    # Send message to selected users
-    async def send_group_message(self, user_ids: list, message: str):
+                # Remove user if no devices remain in this group
+                if not self.groups[group_id][user_id]:
+                    del self.groups[group_id][user_id]
 
-        for user_id in user_ids:
+            # Remove empty group
+            if not self.groups[group_id]:
+                del self.groups[group_id]
 
-            websocket = self.active_connections.get(user_id)
+    # Send message to group
+    async def broadcast(self, group_id, message):
 
-            if websocket:
+        if group_id not in self.groups:
+            return
+
+        for user_id, connections in self.groups[group_id].items():
+
+            for websocket in list(connections):
+
                 await websocket.send_text(message)
-
-
