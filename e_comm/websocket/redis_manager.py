@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 import redis.asyncio as redis
-
+import os
 import json
 
 load_dotenv()  # Load environment variables from .env file
@@ -11,8 +11,9 @@ class RedisManager:
         self.pubsub = None
 
     async def connect(self):
+        REDIS_URL = os.getenv("REDIS_URL")
         self.redis = redis.from_url(
-            os.getenv("REDIS_URL", "redis://localhost:6379/0"),
+            REDIS_URL,
             decode_responses=True
         )
 
@@ -30,7 +31,7 @@ class RedisManager:
     async def listen(self):
         async for message in self.pubsub.listen():
 
-            if message["type"] == "message":
+            if message["type"] in ("message", "pmessage"):
                 yield {
                     "channel": message["channel"],
                     "data": json.loads(message["data"])
