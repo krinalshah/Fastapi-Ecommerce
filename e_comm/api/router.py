@@ -21,3 +21,4 @@ router.include_router(
 )
 router.include_router(auth.router)
 router.include_router(export_router, tags=["Export"])
+router.include_router(websocket_router, tags=["WebSocket"])

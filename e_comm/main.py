@@ -7,10 +7,11 @@ from celery.result import AsyncResult
 from e_comm.celery_app import celery_app
 from e_comm.models.models import Role, User, Category
 from e_comm.tasks import generate_and_insertdata
+from e_comm.api.endpoints.websocket import lifespan
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Product Management API")
+app = FastAPI(title="Product Management API", lifespan=lifespan)
 
 app.include_router(router)
 
@@ -46,5 +47,7 @@ def task_status(task_id: str):
         "status": task.status,
         "result": str(task.result) if task.ready() else None
     }
+
+
 
 
