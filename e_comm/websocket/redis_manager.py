@@ -14,7 +14,7 @@ class RedisManager:
         REDIS_URL = os.getenv("REDIS_URL")
         self.redis = redis.from_url(
             REDIS_URL,
-            decode_responses=True
+            decode_responses=True   # Convert bytes to string automatically
         )
 
         self.pubsub = self.redis.pubsub()
@@ -26,7 +26,8 @@ class RedisManager:
         )
 
     async def subscribe(self, *channel):
-        await self.pubsub.psubscribe(*channel)
+        await self.pubsub.psubscribe(*channel) 
+            
 
     async def listen(self):
         async for message in self.pubsub.listen():
