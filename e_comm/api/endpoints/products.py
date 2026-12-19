@@ -11,11 +11,14 @@ from e_comm.schemas.product import (
     ProductCreate,
     ProductResponse
 )
+from e_comm.dependencies.rbac import require_roles
 
 router = APIRouter()
 
 @router.post("/create", response_model=ProductResponse)
-def create_product(product: ProductCreate, db: Session = Depends(get_db)):
+def create_product(product: ProductCreate, db: Session = Depends(get_db),
+                   user = Depends(require_roles("customer"))):
+    print(f"User {user.name} with role {user.role.name} is creating a product.")
 
     existing = db.query(Product).filter(Product.name == product.name).first()
     if existing:

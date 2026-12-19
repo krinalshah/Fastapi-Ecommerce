@@ -587,3 +587,18 @@ def create_role(
         ) from exc
 
     return new_role
+
+
+# Get role list
+@router.get(
+    "/roles",
+    response_model=list[RoleCreate],
+    status_code=status.HTTP_200_OK,
+    summary="List roles",
+    description="Return a list of all roles.",
+)
+def list_roles(
+    db: Session = Depends(get_db),
+) -> list[Role]:
+    """Return a list of all roles."""
+    return db.query(Role).all()
